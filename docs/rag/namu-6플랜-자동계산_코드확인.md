@@ -52,3 +52,15 @@ tags: [나무, 아이코원, 조건플랜, 크롬확장, namu-erp-bridge, estima
 - 결과는 [조건 × 10개사] 표로 보여주고 엑셀로 내려받는다.
 - 개인정보(주민번호)는 저장하지 않는다.
 - 2단계에서 결과를 ERP 견적의 설계안으로 저장한다.
+
+## 6. 추가 요구 (2026-12-10)
+### A. [비교견적 변환] 버튼 신설
+- 지금 하는 방식: 아이코원 보험료 화면 전체 선택 → 복사 → ERP 견적산출(`/work`)에 붙여넣기 → [파싱]
+- ERP에 이미 있는 경로: `/work` 화면은 sessionStorage `work-prefill` = `{ raw, source: 'icowon' }`을 읽어 **자동으로 채우고 바로 파싱**한다(`work-page.tsx`, `PastePanel autoParseOnMount`). 파서는 `frontend/src/utils/parser/icowon.ts`다.
+- 설계:
+  1. 확장이 아이코원 결과 화면의 글자를 전체 선택·복사와 같은 내용(innerText)으로 읽는다.
+  2. ERP `/work` 탭을 연다.
+  3. erp-content가 값을 넘겨 자동으로 파싱한다.
+- ERP 쪽 보완: 지금은 화면이 처음 뜰 때 한 번만 sessionStorage를 읽는다. 확장이 값을 늦게 넣으면 놓칠 수 있다. 그래서 `namu-import`처럼 "준비 신호 → 값 받기" 방식을 `/work`에도 붙인다.
+### B. 조건 계산 간격: 8초 → 3초 (사용자 결정)
+- 간격은 "앞 계산 결과가 다 나온 뒤 3초"로 센다. 오류나 차단 문구가 나오면 즉시 멈춘다.
